@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}{{ monitor.name }} - Uptime Monitor{% endblock %}
+
+{% block content %}
+<div class="monitor-detail">
+    <div class="detail-header">
+        <div class="detail-title">
+            <h1>{{ monitor.name }}</h1>
+            <span class="status-badge large {{ monitor.status }}">{{ monitor.status.upper() }}</span>
+        </div>
+        <div class="detail-actions">
+            <form action="{{ url_for('toggle_monitor', monitor_id=monitor.id) }}" method="post" style="display:inline;">
+                <button type="submit" class="btn {% if monitor.active %}btn-warning{% else %}btn-success{% endif %}">
+                    {% if monitor.active %}Pause{% else %}Resume{% endif %}
+                </button>
+            </form>
+            <a href="{{ url_for('edit_monitor', monitor_id=monitor.id) }}" class="btn btn-secondary">Edit</a>
+        </div>
+    </div>
+
+    <div class="detail-info">
+        <p><strong>URL:</strong> <a href="{{ monitor.url }}" target="_blank">{{ monitor.url }}</a></p>
+        <p><strong>Type:</strong> {{ monitor.monitor_type.upper() }}</p>
+        <p><strong>Interval:</strong> {{ monitor.interval }}s</p>
+        <p><strong>Timeout:</strong> {{ monitor.timeout }}s</p>
+        {% if monitor.monitor_type == 'http' %}
+        <p><strong>Expected Status:</strong> {{ monitor.expected_status }}</p>
+        {% endif %}
+    </div>
+
+    <div class="uptime-stats">
+        <div class="uptime-card">
+            <span class="uptime-value">{{ uptime_24h }}%</span>
+            <span class="uptime-label">24 Hours</span>
+        </div>
+        <div class="uptime-card">
+            <span class="uptime-value">{{ uptime_7d }}%</span>
+            <span class="uptime-label">7 Days</span>
+        </div>
+        <div class="uptime-card">
+            <span class="uptime-value">{{ uptime_30d }}%</span>
+            <span class="uptime-label">30 Days</span>
+        </div>
+    </div>
+
+    <div class="response-chart">
+        <h2>Response Times (Last 24h)</h2>
+        <canvas id="responseChart"></canvas>
+    </div>
+
+    <div class="recent-checks">
+        <h2>Recent Checks</h2>
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Response Time</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in results %}
+                <tr class="{{ 'success' if result.success else 'error' }}">
+                    <td>{{ result.checked_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    <td>
+                        <span class="status-indicator {{ 'up' if result.success else 'down' }}">
+                            {{ 'UP' if result.success else 'DOWN' }}
+                        </span>
+                    </td>
+                    <td>{{ result.response_time|round|int if result.response_time else '-' }}ms</td>
+                    <td>{{ result.error_message or (result.status_code if result.status_code else 'OK') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const results = {{ results_json|tojson|safe }};
+    const chartData = results.reverse().map(r => ({
+        x: new Date(r.checked_at),
+        y: r.response_time || 0
+    }));
+
+    const ctx = document.getElementById('responseChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            datasets: [{
+                label: 'Response Time (ms)',
+                data: chartData,
+                borderColor: '#4CAF50',
+                backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: {
+                    type: 'time',
+                    time: {
+                        displayFormats: { hour: 'HH:mm' }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'ms' }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+{% endblock %}
+{% endblock %}

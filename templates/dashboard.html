@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Uptime Monitor{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Dashboard</h1>
+    <div class="stats-bar">
+        <div class="stat">
+            <span class="stat-value">{{ stats.total }}</span>
+            <span class="stat-label">Total</span>
+        </div>
+        <div class="stat up">
+            <span class="stat-value">{{ stats.up }}</span>
+            <span class="stat-label">Up</span>
+        </div>
+        <div class="stat down">
+            <span class="stat-value">{{ stats.down }}</span>
+            <span class="stat-label">Down</span>
+        </div>
+        <div class="stat paused">
+            <span class="stat-value">{{ stats.paused }}</span>
+            <span class="stat-label">Paused</span>
+        </div>
+    </div>
+</div>
+
+{% if monitors %}
+<div class="monitors-grid">
+    {% for monitor in monitors %}
+    <div class="monitor-card" data-monitor-id="{{ monitor.id }}">
+        <div class="monitor-header">
+            <h3><a href="{{ url_for('monitor_detail', monitor_id=monitor.id) }}">{{ monitor.name }}</a></h3>
+            <span class="status-badge {{ monitor.status }}">{{ monitor.status.upper() }}</span>
+        </div>
+        <div class="monitor-info">
+            <p class="monitor-url">{{ monitor.url }}</p>
+            <p class="monitor-type">{{ monitor.monitor_type.upper() }}</p>
+        </div>
+        <div class="monitor-stats">
+            {% if monitor.last_response_time %}
+            <span class="response-time">{{ monitor.last_response_time|round|int }}ms</span>
+            {% endif %}
+            {% if monitor.last_check %}
+            <span class="last-check">{{ monitor.last_check.strftime('%H:%M:%S') }}</span>
+            {% endif %}
+        </div>
+        <div class="monitor-actions">
+            <form action="{{ url_for('toggle_monitor', monitor_id=monitor.id) }}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-sm {% if monitor.active %}btn-warning{% else %}btn-success{% endif %}">
+                    {% if monitor.active %}Pause{% else %}Resume{% endif %}
+                </button>
+            </form>
+            <a href="{{ url_for('edit_monitor', monitor_id=monitor.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h2>No monitors yet</h2>
+    <p>Add your first monitor to start tracking uptime.</p>
+    <a href="{{ url_for('add_monitor') }}" class="btn btn-primary">Add Monitor</a>
+</div>
+{% endif %}
+{% endblock %}

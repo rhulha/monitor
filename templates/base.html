@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Uptime Monitor{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{{ url_for('dashboard') }}">⬆ Uptime Monitor</a>
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('add_monitor') }}">Add Monitor</a>
+        </div>
+        <div class="nav-user">
+            <span>{{ current_user.username }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        const socket = io();
+
+        socket.on('status_update', function(data) {
+            const card = document.querySelector(`[data-monitor-id="${data.id}"]`);
+            if (card) {
+                const statusBadge = card.querySelector('.status-badge');
+                const responseTime = card.querySelector('.response-time');
+
+                statusBadge.className = `status-badge ${data.status}`;
+                statusBadge.textContent = data.status.toUpperCase();
+
+                if (responseTime && data.response_time) {
+                    responseTime.textContent = `${Math.round(data.response_time)}ms`;
+                }
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
