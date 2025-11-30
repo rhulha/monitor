@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Uptime Monitor{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Notification Settings</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="post" class="monitor-form">
+        <h2>ntfy.sh</h2>
+        <p class="form-description">
+            <a href="https://ntfy.sh" target="_blank">ntfy.sh</a> is a free notification service.
+            Install the app on your phone and subscribe to your topic to receive alerts.
+        </p>
+
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="ntfy_enabled" {% if ntfy_enabled %}checked{% endif %}>
+                Enable ntfy notifications
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label for="ntfy_server">Server URL</label>
+            <input type="url" id="ntfy_server" name="ntfy_server" value="{{ ntfy_server }}" placeholder="https://ntfy.sh">
+            <small>Use https://ntfy.sh or your self-hosted server</small>
+        </div>
+
+        <div class="form-group">
+            <label for="ntfy_topic">Topic</label>
+            <input type="text" id="ntfy_topic" name="ntfy_topic" value="{{ ntfy_topic }}" placeholder="my-monitoring-alerts">
+            <small>Choose a unique, hard-to-guess topic name for security</small>
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="ntfy_notify_up" {% if ntfy_notify_up %}checked{% endif %}>
+                Also notify when services come back up
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+    </form>
+
+    <form method="post" action="{{ url_for('test_notification') }}" class="monitor-form" style="margin-top: 2rem;">
+        <h2>Test Notification</h2>
+        <p class="form-description">Send a test notification to verify your settings.</p>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-secondary">Send Test Notification</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

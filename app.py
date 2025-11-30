@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, jsonify, flash
 from flask_socketio import SocketIO
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
-from models import db, Monitor, CheckResult, User
+from models import db, Monitor, CheckResult, User, Settings
 from monitor import MonitorService
 from datetime import datetime, timedelta
 
@@ -172,6 +172,41 @@ def api_status():
         'response_time': m.last_response_time,
         'last_check': m.last_check.isoformat() if m.last_check else None
     } for m in monitors])
+
+
+@app.route('/settings', methods=['GET', 'POST'])
+@login_required
+def settings():
+    if request.method == 'POST':
+        Settings.set('ntfy_enabled', 'true' if request.form.get('ntfy_enabled') else 'false')
+        Settings.set('ntfy_server', request.form.get('ntfy_server', 'https://ntfy.sh'))
+        Settings.set('ntfy_topic', request.form.get('ntfy_topic', ''))
+        Settings.set('ntfy_notify_up', 'true' if request.form.get('ntfy_notify_up') else 'false')
+        flash('Settings saved successfully', 'success')
+        return redirect(url_for('settings'))
+
+    return render_template('settings.html',
+        ntfy_enabled=Settings.get('ntfy_enabled') == 'true',
+        ntfy_server=Settings.get('ntfy_server', 'https://ntfy.sh'),
+        ntfy_topic=Settings.get('ntfy_topic', ''),
+        ntfy_notify_up=Settings.get('ntfy_notify_up') == 'true'
+    )
+
+
+@app.route('/settings/test-notification', methods=['POST'])
+@login_required
+def test_notification():
+    from notification import send_ntfy_notification
+    success = send_ntfy_notification(
+        "Test Notification",
+        "This is a test notification from your monitoring app.",
+        tags=["test_tube"]
+    )
+    if success:
+        flash('Test notification sent successfully', 'success')
+    else:
+        flash('Failed to send notification. Check your settings.', 'error')
+    return redirect(url_for('settings'))
 
 
 def calculate_uptime(monitor_id, hours=24):

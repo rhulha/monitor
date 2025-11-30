@@ -5,6 +5,7 @@ import platform
 from datetime import datetime
 from apscheduler.schedulers.background import BackgroundScheduler
 from models import db, Monitor, CheckResult
+from notification import notify_monitor_down, notify_monitor_up
 
 
 class MonitorService:
@@ -180,10 +181,18 @@ class MonitorService:
         )
         db.session.add(check_result)
 
-        monitor.status = 'up' if result['success'] else 'down'
+        previous_status = monitor.status
+        new_status = 'up' if result['success'] else 'down'
+        monitor.status = new_status
         monitor.last_check = datetime.utcnow()
         monitor.last_response_time = result['response_time']
         db.session.commit()
+
+        if previous_status != new_status:
+            if new_status == 'down':
+                notify_monitor_down(monitor.name, result['error_message'])
+            elif new_status == 'up' and previous_status == 'down':
+                notify_monitor_up(monitor.name)
 
         if self.status_callback:
             self.status_callback({
