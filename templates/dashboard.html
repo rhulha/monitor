@@ -34,8 +34,8 @@
             <span class="status-badge {{ monitor.status }}">{{ monitor.status.upper() }}</span>
         </div>
         <div class="monitor-info">
-            <p class="monitor-url">{{ monitor.url }}</p>
-            <p class="monitor-type">{{ monitor.monitor_type.upper() }}</p>
+            <p class="monitor-type">Lua Script</p>
+            <p class="monitor-interval">Every {{ monitor.interval }} min</p>
         </div>
         <div class="monitor-stats">
             {% if monitor.last_response_time %}

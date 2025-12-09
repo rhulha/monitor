@@ -20,13 +20,16 @@
     </div>
 
     <div class="detail-info">
-        <p><strong>URL:</strong> <a href="{{ monitor.url }}" target="_blank">{{ monitor.url }}</a></p>
-        <p><strong>Type:</strong> {{ monitor.monitor_type.upper() }}</p>
-        <p><strong>Interval:</strong> {{ monitor.interval }}s</p>
+        <p><strong>Interval:</strong> {{ monitor.interval }} minutes</p>
         <p><strong>Timeout:</strong> {{ monitor.timeout }}s</p>
-        {% if monitor.monitor_type == 'http' %}
-        <p><strong>Expected Status:</strong> {{ monitor.expected_status }}</p>
+        {% if monitor.last_error %}
+        <p><strong>Last Error:</strong> <span style="color: #f44336;">{{ monitor.last_error }}</span></p>
         {% endif %}
+    </div>
+
+    <div class="script-section">
+        <h2>Lua Script</h2>
+        <pre style="background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 5px; overflow-x: auto; font-size: 13px;">{{ monitor.script or 'No script defined' }}</pre>
     </div>
 
     <div class="uptime-stats">
@@ -58,6 +61,7 @@
                     <th>Status</th>
                     <th>Response Time</th>
                     <th>Details</th>
+                    <th>Logs</th>
                 </tr>
             </thead>
             <tbody>
@@ -71,6 +75,13 @@
                     </td>
                     <td>{{ result.response_time|round|int if result.response_time else '-' }}ms</td>
                     <td>{{ result.error_message or (result.status_code if result.status_code else 'OK') }}</td>
+                    <td>
+                        {% if result.logs %}
+                        <pre style="background: #2d2d2d; color: #d4d4d4; padding: 8px; border-radius: 3px; margin: 0; font-size: 12px; max-width: 400px; overflow-x: auto;">{{ result.logs }}</pre>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

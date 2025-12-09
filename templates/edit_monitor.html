@@ -3,44 +3,31 @@
 {% block title %}Edit {{ monitor.name }} - Uptime Monitor{% endblock %}
 
 {% block content %}
-<div class="form-container">
+<div class="form-container" style="min-height: calc(100vh - 120px); display: flex; flex-direction: column;">
     <h1>Edit Monitor</h1>
 
-    <form method="post" class="monitor-form">
+    <form method="post" class="monitor-form" style="flex: 1; display: flex; flex-direction: column;">
         <div class="form-group">
             <label for="name">Name</label>
             <input type="text" id="name" name="name" required value="{{ monitor.name }}">
         </div>
 
-        <div class="form-group">
-            <label for="monitor_type">Monitor Type</label>
-            <select id="monitor_type" name="monitor_type" required>
-                <option value="http" {% if monitor.monitor_type == 'http' %}selected{% endif %}>HTTP(S)</option>
-                <option value="tcp" {% if monitor.monitor_type == 'tcp' %}selected{% endif %}>TCP Port</option>
-                <option value="ping" {% if monitor.monitor_type == 'ping' %}selected{% endif %}>Ping</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="url">URL / Host</label>
-            <input type="text" id="url" name="url" required value="{{ monitor.url }}">
-        </div>
-
         <div class="form-row">
             <div class="form-group">
-                <label for="interval">Check Interval (seconds)</label>
-                <input type="number" id="interval" name="interval" value="{{ monitor.interval }}" min="10" max="3600">
+                <label for="interval">Check Interval (minutes)</label>
+                <input type="number" id="interval" name="interval" value="{{ monitor.interval }}" min="1" max="60">
             </div>
 
             <div class="form-group">
                 <label for="timeout">Timeout (seconds)</label>
-                <input type="number" id="timeout" name="timeout" value="{{ monitor.timeout }}" min="1" max="60">
+                <input type="number" id="timeout" name="timeout" value="{{ monitor.timeout }}" min="1" max="120">
             </div>
         </div>
 
-        <div class="form-group" id="expected-status-group" {% if monitor.monitor_type != 'http' %}style="display:none"{% endif %}>
-            <label for="expected_status">Expected Status Code</label>
-            <input type="number" id="expected_status" name="expected_status" value="{{ monitor.expected_status }}">
+        <div class="form-group" style="flex: 1; display: flex; flex-direction: column;">
+            <label for="script">Lua Script</label>
+            <textarea id="script" name="script" style="font-family: monospace; font-size: 14px; flex: 1; min-height: 400px; resize: vertical;">{{ monitor.script or '' }}</textarea>
+            <small>HTTP functions return a table: {body, status, error}. Example: result.status, result.body[1]</small>
         </div>
 
         <div class="form-actions">
@@ -58,13 +45,4 @@
         </form>
     </div>
 </div>
-
-{% block scripts %}
-<script>
-    document.getElementById('monitor_type').addEventListener('change', function() {
-        const statusGroup = document.getElementById('expected-status-group');
-        statusGroup.style.display = this.value === 'http' ? 'block' : 'none';
-    });
-</script>
-{% endblock %}
 {% endblock %}

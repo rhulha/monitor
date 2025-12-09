@@ -90,11 +90,9 @@ def add_monitor():
     if request.method == 'POST':
         monitor = Monitor(
             name=request.form['name'],
-            url=request.form['url'],
-            monitor_type=request.form['monitor_type'],
-            interval=int(request.form.get('interval', 60)),
-            timeout=int(request.form.get('timeout', 10)),
-            expected_status=int(request.form.get('expected_status', 200)),
+            interval=int(request.form.get('interval', 5)),
+            timeout=int(request.form.get('timeout', 30)),
+            script=request.form.get('script', ''),
             active=True
         )
         db.session.add(monitor)
@@ -133,11 +131,9 @@ def edit_monitor(monitor_id):
     monitor = Monitor.query.get_or_404(monitor_id)
     if request.method == 'POST':
         monitor.name = request.form['name']
-        monitor.url = request.form['url']
-        monitor.monitor_type = request.form['monitor_type']
-        monitor.interval = int(request.form.get('interval', 60))
-        monitor.timeout = int(request.form.get('timeout', 10))
-        monitor.expected_status = int(request.form.get('expected_status', 200))
+        monitor.interval = int(request.form.get('interval', 5))
+        monitor.timeout = int(request.form.get('timeout', 30))
+        monitor.script = request.form.get('script', '')
         db.session.commit()
         return redirect(url_for('monitor_detail', monitor_id=monitor_id))
     return render_template('edit_monitor.html', monitor=monitor)

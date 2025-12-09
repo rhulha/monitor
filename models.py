@@ -26,15 +26,14 @@ class Monitor(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
-    url = db.Column(db.String(500), nullable=False)
-    monitor_type = db.Column(db.String(20), default='http')  # http, https, tcp, ping
-    interval = db.Column(db.Integer, default=60)  # check interval in seconds
-    timeout = db.Column(db.Integer, default=10)  # timeout in seconds
-    expected_status = db.Column(db.Integer, default=200)
+    interval = db.Column(db.Integer, default=5)  # check interval in minutes
+    timeout = db.Column(db.Integer, default=30)  # timeout in seconds
+    script = db.Column(db.Text)  # Lua script content
     active = db.Column(db.Boolean, default=True)
     status = db.Column(db.String(20), default='pending')  # up, down, pending
     last_check = db.Column(db.DateTime)
     last_response_time = db.Column(db.Float)  # in milliseconds
+    last_error = db.Column(db.Text)  # last error message
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     results = db.relationship('CheckResult', backref='monitor', lazy='dynamic')
@@ -75,6 +74,7 @@ class CheckResult(db.Model):
     status_code = db.Column(db.Integer)
     response_time = db.Column(db.Float)  # in milliseconds
     error_message = db.Column(db.Text)
+    logs = db.Column(db.Text)
     checked_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def to_dict(self):
@@ -85,6 +85,7 @@ class CheckResult(db.Model):
             'status_code': self.status_code,
             'response_time': self.response_time,
             'error_message': self.error_message,
+            'logs': self.logs,
             'checked_at': self.checked_at.isoformat() if self.checked_at else None
         }
 
